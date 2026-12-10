@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPK Prioritas Penerima BLT Desa: SAW dan Fuzzy Sugeno</title>
+<meta name="claude:search" content="Sistem pendukung keputusan untuk menentukan prioritas penerima BLT desa. Bobot kriteria dihitung dengan Fuzzy Sugeno, peringkat keluarga dihitung dengan SAW. Berupa halaman bertema desa dengan slider, tabel data keluarga yang bisa diedit, dan tabel peringkat.">
+<style>
+:root{--bg:#f5efe3;--card:#fffcf5;--fg:#25302a;--mut:#667064;--line:#e1d8c4;--g:#1f5a43;--g2:#e4efe6;--t:#b4532a;--t2:#f6e4d9;--on:#fff;--hd:#1f5a43;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121c17;--card:#1a2720;--fg:#e9efe6;--mut:#9db0a2;--line:#2b3b31;--g:#7cc9a0;--g2:#223a2e;--t:#e8946a;--t2:#3a2a22;--on:#0f1a14;--hd:#17382b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121c17;--card:#1a2720;--fg:#e9efe6;--mut:#9db0a2;--line:#2b3b31;--g:#7cc9a0;--g2:#223a2e;--t:#e8946a;--t2:#3a2a22;--on:#0f1a14;--hd:#17382b;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hd{background-color:var(--hd);background-image:radial-gradient(circle at 0 0,transparent 9px,rgba(255,255,255,.13) 10px 11px,transparent 12px),radial-gradient(circle at 100% 100%,transparent 9px,rgba(255,255,255,.13) 10px 11px,transparent 12px),radial-gradient(circle at 100% 0,transparent 9px,rgba(255,255,255,.08) 10px 11px,transparent 12px),radial-gradient(circle at 0 100%,transparent 9px,rgba(255,255,255,.08) 10px 11px,transparent 12px);background-size:30px 30px;color:#f7f2e6;border-bottom:4px solid var(--t)}
+.in{max-width:1000px;margin:0 auto;padding:30px 18px 26px}
+.kick{margin:0 0 8px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#e6c9a8}
+h1{font:700 clamp(21px,4.6vw,31px)/1.25 Georgia,"Iowan Old Style","Palatino Linotype",serif;margin:0 0 10px;max-width:30ch}
+.hd p.d{margin:0;max-width:62ch;color:#dfe9df}
+main{max-width:1000px;margin:0 auto;padding:20px 18px 44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+h2{font:700 19px/1.3 Georgia,"Iowan Old Style",serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--t);color:#fff;font:700 14px system-ui}
+.hint{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.rule{background:var(--g2);border-left:4px solid var(--g);border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.cr{display:grid;grid-template-columns:190px 1fr;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cr b{display:block}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.cost{background:var(--t2);color:var(--t)}
+.ben{background:var(--g2);color:var(--g)}
+.cr small{color:var(--mut);display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--g);border:2px solid var(--card);margin-top:-7px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--g);border:2px solid var(--card)}
+:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.lv{font-weight:700;color:var(--g);font-size:14px}
+.tot{margin-top:10px;font-weight:600;text-align:right}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12.5px;color:var(--mut);font-weight:700;white-space:nowrap;background:var(--bg)}
+th small{display:block;font-weight:400}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+td input{font:inherit;width:100%;min-width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg)}
+td input.nm{min-width:120px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px}
+button.p{background:var(--g);border-color:var(--g);color:var(--on);font-weight:600;margin-top:12px}
+.x{padding:4px 9px;color:var(--t)}
+.top{background:var(--t);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.top b{font:700 20px Georgia,serif}
+.rk{display:grid;grid-template-columns:34px 1fr 64px;gap:4px 12px;align-items:center;margin:10px 0}
+.bd{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--g2);color:var(--g);font-weight:700}
+.rk:first-child .bd{background:var(--t);color:#fff}
+.bar{grid-column:2/3;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g)}
+.foot{color:var(--mut);font-size:12.5px;max-width:80ch}
+.leg{font-size:13px;color:var(--mut);margin:12px 0 0}
+@media (max-width:600px){.cr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in">
+<p class="kick">Sistem Pendukung Keputusan Desa</p>
+<h1>Rancang Bangun Sistem Pendukung Keputusan Penentuan Prioritas Penerima Bantuan Langsung Tunai (BLT) Desa</h1>
+<p class="d">Berbasis website dengan metode SAW dan Fuzzy Sugeno. Bobot kriteria ditentukan oleh Fuzzy Sugeno, lalu peringkat keluarga dihitung dengan SAW.</p>
+</div></header>
+<main>
+<section class="card">
+<h2><span class="no">1</span>Bobot kriteria dengan Fuzzy Sugeno</h2>
+<p class="hint">Geser tingkat kepentingan tiap kriteria (0-100). Posisi awal menghasilkan bobot 0,30; 0,20; 0,20; 0,15; 0,15 sesuai tabel kriteria.</p>
+<div class="rule"><b>Aturan Sugeno (orde nol).</b> JIKA kepentingan = Cukup penting MAKA z = 0,15. JIKA Penting MAKA z = 0,20. JIKA Sangat penting MAKA z = 0,30. Nilai z akhir = Σ(μ × z) / Σμ, lalu bobot = z / Σz.</div>
+<div id="wt"></div>
+<div class="tot" id="tot"></div>
+</section>
+<section class="card">
+<h2><span class="no">2</span>Data alternatif</h2>
+<p class="hint">Data simulasi calon penerima BLT. Semua angka bisa diubah, dan keluarga bisa ditambah atau dihapus.</p>
+<div class="wrap"><table id="dt"></table></div>
+<button class="p" id="add">Tambah keluarga</button>
+<p class="leg">Kondisi rumah: skala 1-5, dari sangat baik (1) sampai tidak layak (5). Kondisi pekerjaan: skala 1-5, dari pekerjaan stabil (1) sampai tidak memiliki pekerjaan tetap (5). Angka lebih besar berarti lebih membutuhkan.</p>
+</section>
+<section class="card">
+<h2><span class="no">3</span>Hasil perhitungan SAW</h2>
+<p class="hint">Hasil ikut berubah otomatis saat bobot atau data diubah.</p>
+<div id="top"></div>
+<div id="rank"></div>
+<h2 style="font-size:16px;margin:18px 0 8px">Matriks ternormalisasi (R)</h2>
+<div class="wrap"><table id="rt"></table></div>
+<p class="leg">Cost (penghasilan, aset): r = nilai terkecil / nilai. Benefit (tanggungan, rumah, pekerjaan): r = nilai / nilai terbesar. Skor V = Σ (bobot × r).</p>
+</section>
+<p class="foot">Data pada tabel merupakan nilai simulasi, bukan hasil wawancara lapangan. Nama keluarga hanya kode simulasi, bukan identitas masyarakat sebenarnya.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const f=(n,d=3)=>n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const C=[["Penghasilan keluarga","cost","ribu Rp"],["Jumlah tanggungan","ben","orang"],["Kondisi rumah","ben","skala 1-5"],["Kondisi pekerjaan","ben","skala 1-5"],["Kepemilikan aset","cost","juta Rp"]];
+const LV=["Cukup penting","Penting","Sangat penting"],ZC=[.15,.2,.3];
+let imp=[90,50,50,10,10];
+let X=[["Keluarga 01",800,5,1,5,.5],["Keluarga 02",1200,4,2,4,1],["Keluarga 03",1500,3,3,3,2],["Keluarga 04",2000,2,4,2,4],["Keluarga 05",900,2,2,4,.8]];
+const mu=x=>[x<=20?1:x>=50?0:(50-x)/30,(x<=20||x>=80)?0:x<=50?(x-20)/30:(80-x)/30,x<=50?0:x>=80?1:(x-50)/30];
+function weights(){const z=imp.map(x=>{const m=mu(x);return m[0]*ZC[0]+m[1]*ZC[1]+m[2]*ZC[2]});const s=z.reduce((a,b)=>a+b,0);return{z,w:z.map(v=>v/s)}}
+$("wt").innerHTML=C.map((c,i)=>`<div class="cr"><div><b>C${i+1} ${c[0]}<span class="chip ${c[1]}">${c[1]=="cost"?"Cost":"Benefit"}</span></b></div><div><input type="range" min="0" max="100" value="${imp[i]}" id="s${i}" aria-label="Kepentingan ${c[0]}"><small id="i${i}"></small></div></div>`).join("");
+C.forEach((c,i)=>$("s"+i).addEventListener("input",e=>{imp[i]=+e.target.value;upd()}));
+function upd(){
+ const {z,w}=weights();
+ C.forEach((c,i)=>{const m=mu(imp[i]);const k=m.indexOf(Math.max(...m));$("i"+i).innerHTML=`Kepentingan ${imp[i]}: <span class="lv">${LV[k]}</span> · μ = ${m.map(v=>f(v,2)).join(" / ")} · z = ${f(z[i])} · <b>bobot ${f(w[i])}</b>`});
+ $("tot").textContent="Total bobot = "+f(w.reduce((a,b)=>a+b,0),2);
+ calc(w);
+}
+function renderT(){
+ $("dt").innerHTML=`<thead><tr><th>Kode</th><th>Alternatif</th>${C.map((c,i)=>`<th class="n">C${i+1} ${c[0]}<small>${c[2]}</small></th>`).join("")}<th></th></tr></thead><tbody>`+X.map((r,i)=>`<tr><td>A${i+1}</td><td><input class="nm" data-r="${i}" data-c="0" value="${esc(r[0])}" aria-label="Nama alternatif"></td>${[1,2,3,4,5].map(c=>`<td><input type="number" step="any" min="0" data-r="${i}" data-c="${c}" value="${r[c]}" aria-label="${C[c-1][0]}"></td>`).join("")}<td><button class="x" data-del="${i}" aria-label="Hapus">Hapus</button></td></tr>`).join("")+"</tbody>";
+}
+$("dt").addEventListener("input",e=>{const t=e.target;if(t.dataset.r==null)return;const r=+t.dataset.r,c=+t.dataset.c;X[r][c]=c?Math.max(0,parseFloat(t.value)||0):t.value;upd()});
+$("dt").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;X.splice(+d,1);renderT();upd()});
+$("add").onclick=()=>{const n=X.length+1;X.push(["Keluarga "+String(n).padStart(2,"0"),1000,3,3,3,1]);renderT();upd()};
+function calc(w){
+ if(!X.length){$("top").innerHTML='<p class="hint">Belum ada alternatif. Tambahkan keluarga pada langkah 2.</p>';$("rank").innerHTML="";$("rt").innerHTML="";return}
+ const col=j=>X.map(r=>r[j]);
+ const R=X.map(r=>C.map((c,j)=>{const v=r[j+1];if(c[1]=="cost"){const m=Math.min(...col(j+1).filter(x=>x>0));return v>0?m/v:1}const M=Math.max(...col(j+1));return M>0?v/M:0}));
+ const V=R.map(r=>r.reduce((s,x,j)=>s+w[j]*x,0));
+ const rk=V.map(v=>1+V.filter(u=>+u.toFixed(6)>+v.toFixed(6)).length);
+ const ord=V.map((v,i)=>i).sort((a,b)=>rk[a]-rk[b]||V[b]-V[a]);
+ const best=ord.filter(i=>rk[i]==1).map(i=>X[i][0]).join(" dan ");
+ $("top").innerHTML=`<div class="top">Prioritas utama penerima BLT<br><b>${esc(best)}</b> · skor ${f(V[ord[0]])}</div>`;
+ $("rank").innerHTML=ord.map(i=>`<div class="rk"><span class="bd">${rk[i]}</span><span><b>A${i+1}</b> ${esc(X[i][0])}</span><span style="text-align:right;font-variant-numeric:tabular-nums">${f(V[i])}</span><div class="bar"><i style="width:${(V[i]*100).toFixed(1)}%"></i></div></div>`).join("");
+ $("rt").innerHTML=`<thead><tr><th>Kode</th>${C.map((c,j)=>`<th class="n">C${j+1}</th>`).join("")}<th class="n">Skor V</th><th class="n">Peringkat</th></tr></thead><tbody>`+R.map((r,i)=>`<tr><td>A${i+1}</td>${r.map(x=>`<td class="n">${f(x)}</td>`).join("")}<td class="n"><b>${f(V[i])}</b></td><td class="n"><b>${rk[i]}</b></td></tr>`).join("")+"</tbody>";
+}
+renderT();upd();
+</script>
+</body>
+</html>
